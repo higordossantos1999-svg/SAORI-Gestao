@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAORI Gestão | Conferência de Carga</title>
+
+  <!-- Configuração para instalação como aplicativo -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#101a2b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #334155;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.16);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.16);
+      --warning: #d97706;
+      --warning-bg: rgba(217, 119, 6, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge-info {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    nav.tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg);
+      padding: 0.35rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.6rem 1.1rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .tab-step {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      flex: 1;
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.2s ease-in-out; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.25rem;
+    }
+
+    .kpi-card span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-card strong { font-size: 1.65rem; font-weight: 700; }
+
+    .dropzone {
+      border: 2px dashed #475569;
+      border-radius: 1rem;
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .dropzone h2 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+    .dropzone p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+
+    .xml-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-top: 1.25rem;
+    }
+
+    .xml-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0.65rem;
+      font-size: 0.9rem;
+      gap: 1rem;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+      min-width: 650px;
+    }
+
+    th {
+      background: #0f172a;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .mono {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 600;
+    }
+
+    .num { text-align: right; white-space: nowrap; }
+    .center { text-align: center; }
+
+    .scanner-box {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background: var(--bg);
+      padding: 1.5rem;
+      border-radius: 0.85rem;
+      border: 2px solid var(--border);
+      transition: all 0.25s;
+    }
+
+    .scanner-box.flash-ok {
+      border-color: var(--success);
+      background: var(--success-bg);
+      box-shadow: 0 0 25px rgba(22, 163, 74, 0.35);
+    }
+
+    .scanner-box.flash-err {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      box-shadow: 0 0 25px rgba(220, 38, 38, 0.35);
+    }
+
+    .scanner-input-row { display: flex; gap: 0.75rem; }
+
+    #barcodeInput {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      color: #fff;
+      font-size: 1.35rem;
+      padding: 0.9rem 1.2rem;
+      border-radius: 0.65rem;
+      font-family: 'Consolas', monospace;
+      outline: none;
+    }
+
+    .feedback-banner {
+      padding: 1rem 1.25rem;
+      border-radius: 0.65rem;
+      font-weight: 600;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .feedback-neutral { background: var(--surface); color: var(--text-muted); }
+    .feedback-ok { background: var(--success); color: #fff; }
+    .feedback-err { background: var(--danger); color: #fff; }
+
+    .status-pill {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+      white-space: nowrap;
+    }
+
+    .st-ok { background: var(--success-bg); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
+    .st-pend { background: var(--warning-bg); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+    .st-over { background: var(--danger-bg); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); }
+
+    .row-ok td { background: rgba(22, 163, 74, 0.12) !important; }
+    .row-over td { background: rgba(220, 38, 38, 0.14) !important; }
+
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .qty-controls { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover { background: var(--primary); }
+
+    @media (max-width: 700px) {
+      header { padding: 1rem; }
+      main { padding: 1rem 0.75rem; }
+      .card { padding: 1rem; }
+      .brand { flex-wrap: wrap; }
+      nav.tabs { width: 100%; }
+      .tab-btn { padding: 0.55rem 0.75rem; font-size: 0.82rem; }
+      .dropzone { padding: 2rem 1rem; }
+      .scanner-input-row { flex-direction: column; }
+      #barcodeInput { width: 100%; font-size: 1.1rem; }
+      .feedback-banner { align-items: flex-start; flex-direction: column; font-size: 0.95rem; }
+      .xml-item { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card, .kpi-card { border: 1px solid #ccc; background: #fff; color: #000; }
+      th { background: #eee; color: #000; }
+      td { border-bottom: 1px solid #ddd; color: #000; }
+    }
+
+    /* SAORI Gestão — identidade visual renovada */
+    :root { --bg:#0b1220; --surface:#121e30; --surface-2:#1b2b42; --border:#263950; --text:#edf4ff; --text-muted:#91a4bb; --primary:#3478d4; --primary-hover:#2865b8; --success:#159b76; }
+    body { background: radial-gradient(ellipse at 12% 0%, rgba(42,91,151,.18), transparent 36%), var(--bg); letter-spacing:.005em; }
+    header { position:sticky; top:0; z-index:20; background:rgba(12,22,37,.94); backdrop-filter:blur(18px); border-bottom:1px solid #263a52; padding:1rem clamp(1rem,3vw,2.5rem); box-shadow:0 10px 30px rgba(0,0,0,.16); }
+    .brand { gap:.85rem; min-width:220px; }
+    .brand-mark { width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#4e9af0,#17477e);color:white;font-size:1.45rem;font-weight:800;box-shadow:0 7px 20px rgba(43,119,204,.28); }
+    .brand-copy h1 { font-size:1.2rem; letter-spacing:-.04em; }
+    .brand-copy h1 span { color:#69aaf3;font-weight:500; }
+    .brand-copy small { display:block;color:#7890aa;font-size:.58rem;letter-spacing:.13em;margin-top:3px;font-weight:700; }
+    .badge-info { background:#172a40;color:#9db8d6;border:1px solid #294461; }
+    nav.tabs { background:#101c2c;border-color:#263b53;border-radius:13px;padding:5px; }
+    .tab-btn { padding:.68rem .95rem;border-radius:9px; }
+    .tab-btn.active { background:linear-gradient(135deg,#347fdc,#245da7);box-shadow:0 5px 14px rgba(39,105,184,.25); }
+    main { max-width:1380px;padding:2rem clamp(.85rem,2.5vw,2rem); }
+    .card,.kpi-card { background:linear-gradient(155deg,rgba(21,35,54,.98),rgba(15,27,44,.98));border:1px solid #263b53;box-shadow:0 12px 32px rgba(0,0,0,.12); }
+    .card { border-radius:17px;padding:clamp(1rem,2vw,1.6rem); }
+    .kpi-card { border-radius:15px;position:relative;overflow:hidden; }
+    .kpi-card:after { content:"";position:absolute;right:-25px;top:-35px;width:95px;height:95px;border-radius:50%;background:rgba(72,145,220,.07); }
+    .kpi-card strong { font-size:clamp(1.4rem,3vw,1.8rem);letter-spacing:-.04em; }
+    .dropzone { border:1px dashed #42617f;background:linear-gradient(145deg,rgba(36,72,111,.2),rgba(14,28,46,.35));border-radius:15px;padding:clamp(2rem,5vw,3.5rem) 1.25rem; }
+    .dropzone h2 { font-size:1.35rem;letter-spacing:-.025em; }
+    .btn { border-radius:9px;padding:.75rem 1.05rem;box-shadow:0 4px 12px rgba(0,0,0,.12); }
+    .btn-outline { box-shadow:none; }
+    .table-wrapper { border-color:#2a4059;border-radius:12px; }
+    th { background:#14243a;color:#a9bdd4; }
+    td { color:#dce8f6; }
+    .scanner-box { border:1px solid #34516f;background:linear-gradient(145deg,#14263c,#101d30);border-radius:15px; }
+    #barcodeInput,#scanQuantity { background:#0b1727;border:1px solid #3c5d80;border-radius:10px;color:#f5f9ff;outline:none;padding:.95rem 1rem;font-size:1rem; }
+    #barcodeInput:focus,#scanQuantity:focus { border-color:#5ca5f5;box-shadow:0 0 0 3px rgba(74,151,231,.15); }
+    #barcodeInput { font-family:inherit;font-size:1.05rem; }
+    #scanQuantity { width:105px;min-width:90px; }
+    .feedback-banner { border-radius:10px; }
+    .xml-item { background:#0e1a2a;border-color:#2a4059;border-radius:10px; }
+    @media(max-width:760px) {
+      header { position:relative;gap:.9rem; }
+      .brand { min-width:0; }
+      nav.tabs { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:5px; }
+      .tab-btn { justify-content:center;padding:.7rem .35rem;font-size:.78rem; }
+      .tab-step { display:none; }
+      main { padding:1rem .75rem 1.5rem; }
+      .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem; }
+      .kpi-card { padding:.95rem .8rem; }
+      .kpi-card span { font-size:.75rem; }
+      .kpi-card strong { font-size:1.25rem; }
+      .scanner-input-row { display:grid;grid-template-columns:minmax(0,1fr) 82px; }
+      #barcodeInput { grid-column:1 / -1;width:100%; }
+      #scanQuantity { width:100%; }
+      .scanner-input-row .btn { width:100%;justify-content:center; }
+    }
+    @media(max-width:380px) { .brand-copy small { font-size:.49rem; } .kpi-card strong { font-size:1.08rem; } }
+
+    /* Proteção local e ferramentas administrativas */
+    body.saori-locked > header, body.saori-locked > main { visibility:hidden; }
+    .security-gate { position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(3,9,18,.97);backdrop-filter:blur(14px); }
+    .security-card { width:min(100%,420px);padding:2rem;background:#14243a;border:1px solid #34516f;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.45); }
+    .security-mark { width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#4e9af0,#17477e);font-size:1.5rem;font-weight:800;margin-bottom:1rem; }
+    .security-card h1 {font-size:1.35rem;margin-bottom:.5rem}.security-card p{color:#b5c6d9;line-height:1.5;margin-bottom:1rem}
+    .security-card label{display:block;font-size:.9rem;font-weight:700;margin:.8rem 0 .4rem}
+    .security-card input{width:100%;padding:.85rem;border-radius:9px;border:1px solid #45617f;background:#0b1727;color:white;font-size:1rem}
+    .security-card .btn{width:100%;justify-content:center;margin-top:1rem}.security-card small{display:block;color:#91a4bb;line-height:1.45;margin-top:1rem}
+    .security-error{color:#fca5a5!important;min-height:1.2rem;margin:.5rem 0!important;font-size:.88rem}
+    @media(max-width:700px){.security-card{padding:1.35rem}.security-tools .actions-bar{align-items:flex-start}}
+  </style>
+</head>
+<body class="saori-locked">
+  <section id="securityGate" class="security-gate" aria-modal="true" role="dialog" aria-labelledby="securityTitle">
+    <div class="security-card">
+      <div class="security-mark">S</div>
+      <h1 id="securityTitle">Proteção da SAORI</h1>
+      <p id="securityMessage">Crie uma senha administrativa para proteger a abertura deste sistema neste aparelho.</p>
+      <form id="securityForm">
+        <label for="securityPassword">Senha administrativa</label>
+        <input id="securityPassword" type="password" minlength="8" maxlength="128" autocomplete="current-password" required placeholder="Mínimo de 8 caracteres">
+        <div id="confirmPasswordWrap" hidden>
+          <label for="securityPasswordConfirm">Confirme a senha</label>
+          <input id="securityPasswordConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Digite a senha novamente">
+        </div>
+        <p id="securityError" class="security-error" role="alert"></p>
+        <button class="btn" id="securitySubmit" type="submit">Criar proteção</button>
+      </form>
+      <small>A senha é criada por você e não deve ser compartilhada. A proteção desta versão é local, neste aparelho.</small>
+    </div>
+  </section>
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">S</div><div class="brand-copy"><h1>SAORI <span>Gestão</span></h1><small>CONTROLE INTELIGENTE DE RECEBIMENTO</small></div>
+      <span class="badge-info" id="headerXmlCount">0 XMLs carregados</span>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab-import"><span class="tab-step">1</span> Importar XMLs</button>
+      <button class="tab-btn" data-tab="tab-resumo"><span class="tab-step">2</span> Resumo da Nota</button>
+      <button class="tab-btn" data-tab="tab-conferencia"><span class="tab-step">3</span> Conferência</button>
+      <button class="tab-btn" data-tab="tab-relatorio"><span class="tab-step">4</span> Relatório Final</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card security-tools no-print" aria-label="Ferramentas de segurança">
+      <div class="actions-bar" style="margin-bottom:.5rem">
+        <div><h3>Segurança e cópias de segurança</h3><p style="color:var(--text-muted);font-size:.85rem">Faça uma cópia antes de limpar dados ou trocar de aparelho.</p></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" type="button" onclick="exportBackup()">Baixar backup</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('restoreBackupInput').click()">Restaurar backup</button>
+          <button class="btn btn-outline btn-sm" type="button" onclick="exportActivityLog()">Exportar histórico</button>
+          <input id="restoreBackupInput" type="file" accept=".json,application/json" hidden>
+        </div>
+      </div>
+      <small style="color:var(--text-muted)">Último backup é responsabilidade do operador. Guarde o arquivo em local seguro.</small>
+    </section>
+    <section id="tab-import" class="tab-panel active">
+      <div class="card">
+        <div class="dropzone" id="dropzone">
+          <h2>Selecione os XMLs das Notas Fiscais</h2>
+          <p>Você pode selecionar vários arquivos .xml de uma só vez. Os itens iguais serão somados automaticamente.</p>
+          <input type="file" id="xmlFileInput" accept=".xml" multiple hidden />
+          <button class="btn" onclick="document.getElementById('xmlFileInput').click()">Selecionar Arquivos XML</button>
+        </div>
+
+        <div id="importedSection" style="display: none; margin-top: 1.5rem;">
+          <div class="actions-bar">
+            <h3>Notas Fiscais Importadas (<span id="xmlCountLabel">0</span>)</h3>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn btn-danger btn-sm" onclick="resetAllData()">Limpar Tudo</button>
+              <button class="btn btn-success" onclick="switchTab('tab-resumo')">Ir para Resumo da Nota →</button>
+            </div>
+          </div>
+          <div class="xml-list" id="xmlList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-resumo" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card"><span>Notas Importadas</span><strong id="kpiNotas">0</strong></div>
+        <div class="kpi-card"><span>Produtos Distintos</span><strong id="kpiSkus">0</strong></div>
+        <div class="kpi-card"><span>Total de Unidades / Volumes</span><strong id="kpiTotalQtd">0</strong></div>
+        <div class="kpi-card"><span>Valor Total das Notas</span><strong id="kpiTotalValor">R$ 0,00</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="actions-bar">
+          <div>
+            <h2>Resumo dos Produtos a Receber</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Conferência financeira e quantitativa consolidada dos XMLs.</p>
+          </div>
+          <button class="btn btn-success" onclick="switchTab('tab-conferencia')">Iniciar Conferência →</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr>
+              <th>Código (cProd)</th><th>Nome do Produto</th><th class="center">Unid.</th>
+              <th class="num">Qtd. Nota</th><th class="num">Valor Unitário</th><th class="num">Valor Total (Unit. × Qtd)</th>
+            </tr></thead>
+            <tbody id="resumoTableBody">
+              <tr><td colspan="6" class="center" style="color: var(--text-muted); padding: 2rem;">Nenhum XML importado ainda.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-conferencia" class="tab-panel">
+      <div class="card">
+        <div class="scanner-box" id="scannerBox">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <label for="barcodeInput" style="font-weight: 700; font-size: 1.05rem;">Localize o produto pelo código ou pelo nome</label>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Progresso: <strong id="scanProgressText" style="color: #fff;">0 / 0 unidades</strong></span>
+          </div>
+          <div class="scanner-input-row">
+            <input type="text" id="barcodeInput" placeholder="Digite o código ou nome do produto..." autocomplete="off" />
+            <input type="number" id="scanQuantity" min="0.001" step="any" value="1" aria-label="Quantidade recebida" placeholder="Qtd." />
+            <button class="btn" onclick="processManualScan()">Adicionar quantidade</button>
+          </div>
+          <div class="feedback-banner feedback-neutral" id="scanFeedback">
+            <span>Pesquise um produto e informe a quantidade recebida. Você pode fazer tudo pelo celular.</span>
+            <span id="lastScanTime"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="actions-bar">
+          <h3>Acompanhamento em Tempo Real</h3>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-outline btn-sm" onclick="clearCountsOnly()">Zerar Contagem</button>
+            <button class="btn btn-success btn-sm" onclick="switchTab('tab-relatorio')">Finalizar e Ver Relatório →</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr>
+              <th>Código</th><th>Produto</th><th class="num">Qtd. Nota</th><th class="num">Qtd. Lida</th>
+              <th class="num">Falta</th><th class="center">Status</th><th class="center">Ajuste Manual</th>
+            </tr></thead>
+            <tbody id="conferenciaTableBody">
+              <tr><td colspan="7" class="center" style="color: var(--text-muted); padding: 2rem;">Importe os XMLs na etapa Importar XMLs para liberar a conferência.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-relatorio" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card"><span>Qtd. na Nota</span><strong id="repQtdNota">0</strong></div>
+        <div class="kpi-card"><span>Qtd. Contada</span><strong id="repQtdContada">0</strong></div>
+        <div class="kpi-card"><span>Divergência Total</span><strong id="repDivergencia">0</strong></div>
+        <div class="kpi-card"><span>Códigos Não Encontrados (Erros)</span><strong id="repErrosCount" style="color: #f87171;">0</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="actions-bar">
+          <div>
+            <h2>Relatório Final de Conferência</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Comparativo oficial entre o faturamento (XML) e a contagem física.</p>
+          </div>
+          <div class="no-print" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-outline" onclick="exportCSV()">Exportar Excel (CSV)</button>
+            <button class="btn" onclick="window.print()">Imprimir / Salvar PDF</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr>
+              <th>Código</th><th>Produto</th><th class="num">Qtd. Nota</th><th class="num">Qtd. Contada</th>
+              <th class="num">Diferença</th><th class="num">Valor Nota</th><th class="num">Valor Contado</th><th class="center">Situação</th>
+            </tr></thead>
+            <tbody id="relatorioTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" id="invalidLogsCard" style="display: none;">
+        <h3 style="color: #f87171; margin-bottom: 0.75rem;">Registro de Códigos Não Encontrados (Códigos fora da nota)</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Horário</th><th>Código Informado</th><th>Motivo</th></tr></thead>
+            <tbody id="invalidLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let state = {
+      xmlFiles: [],
+      products: {},
+      invalidScans: [],
+      activityLog: []
+    };
+
+    // Preserva o código original: zeros à esquerda podem distinguir produtos.
+    function normalizeCode(code) {
+      return code == null ? '' : String(code).trim();
+    }
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // O sistema continua funcionando mesmo se o navegador não oferecer áudio.
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = AudioContextClass ? new AudioContextClass() : null;
+
+    function playBeep(type) {
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'ok') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.12);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.35);
+      }
+    }
+
+    function logActivity(action, details = '') {
+      if (!Array.isArray(state.activityLog)) state.activityLog = [];
+      state.activityLog.push({ at: new Date().toISOString(), action: String(action).slice(0,80), details: String(details).slice(0,240) });
+      if (state.activityLog.length > 500) state.activityLog = state.activityLog.slice(-500);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('conferencia_xml_state_v1', JSON.stringify(state));
+      } catch (error) {
+        console.error('Não foi possível salvar os dados:', error);
+        alert('Não foi possível salvar os dados neste navegador. Verifique o espaço disponível.');
+      }
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem('conferencia_xml_state_v1');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.xmlFiles) && parsed.products && typeof parsed.products === 'object') {
+            state = {
+              xmlFiles: parsed.xmlFiles,
+              products: parsed.products,
+              invalidScans: Array.isArray(parsed.invalidScans) ? parsed.invalidScans : [],
+              activityLog: Array.isArray(parsed.activityLog) ? parsed.activityLog.slice(-500) : []
+            };
+          }
+        } catch (e) {
+          console.error('Erro ao restaurar sessão:', e);
+        }
+      }
+      renderAll();
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === tabId);
+      });
+      if (tabId === 'tab-conferencia') {
+        setTimeout(() => document.getElementById('barcodeInput').focus(), 50);
+      }
+      renderAll();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('xmlFileInput');
+
+    dropzone.addEventListener('dragover', e => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', e => {
+      if (e.target.files.length) handleFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    async function handleFiles(fileList) {
+      for (const file of Array.from(fileList)) {
+        if (!file.name.toLowerCase().endsWith('.xml')) {
+          alert(`O arquivo "${file.name}" não é XML e foi ignorado.`);
+          continue;
+        }
+        if (file.size > 10 * 1024 * 1024) { alert(`O arquivo "${file.name}" ultrapassa o limite de 10 MB.`); continue; }
+        try {
+          const xmlText = await file.text();
+          parseNFeXML(xmlText, file.name);
+        } catch (error) {
+          console.error('Erro ao ler arquivo:', error);
+          alert(`Não foi possível ler o arquivo "${file.name}".`);
+        }
+      }
+      logActivity('Importação de XML', `Arquivos selecionados: ${Array.from(fileList).length}`);
+      saveState();
+      renderAll();
+    }
+
+    function parseNFeXML(xmlString, fileName) {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
+
+      if (xmlDoc.getElementsByTagName('parsererror').length) {
+        alert(`O arquivo "${fileName}" contém um XML inválido.`);
+        return;
+      }
+
+      const nNF = xmlDoc.getElementsByTagName('nNF')[0]?.textContent || 'S/N';
+      const infNFe = xmlDoc.getElementsByTagName('infNFe')[0];
+      const accessKey = (infNFe?.getAttribute('Id') || '').replace(/^NFe/, '');
+      const emitName = xmlDoc.querySelector('emit > xNome')?.textContent || 'Fornecedor';
+
+      if (state.xmlFiles.some(x => (accessKey && x.accessKey === accessKey) || (!accessKey && x.name === fileName && x.nNF === nNF))) {
+        alert(`O arquivo "${fileName}" (NF ${nNF}) já foi importado.`);
+        return;
+      }
+
+      const dets = xmlDoc.getElementsByTagName('det');
+      let notaValor = 0;
+      let notaQtd = 0;
+      let importedItems = 0;
+
+      for (let i = 0; i < dets.length; i++) {
+        const prod = dets[i].getElementsByTagName('prod')[0];
+        if (!prod) continue;
+
+        const cProd = prod.getElementsByTagName('cProd')[0]?.textContent?.trim() || '';
+        const cEAN = prod.getElementsByTagName('cEAN')[0]?.textContent?.trim() || '';
+        const xProd = prod.getElementsByTagName('xProd')[0]?.textContent?.trim() || 'Produto sem nome';
+        const uCom = prod.getElementsByTagName('uCom')[0]?.textContent?.trim() || 'UN';
+        const qCom = parseFloat(prod.getElementsByTagName('qCom')[0]?.textContent || '0');
+        const vUnCom = parseFloat(prod.getElementsByTagName('vUnCom')[0]?.textContent || '0');
+
+        if (!Number.isFinite(qCom) || !Number.isFinite(vUnCom) || qCom < 0 || vUnCom < 0) continue;
+
+        const norm = normalizeCode(cProd);
+        if (!norm) continue;
+
+        const validEan = (cEAN && cEAN !== 'SEM GTIN') ? normalizeCode(cEAN) : '';
+
+        if (!state.products[norm]) {
+          state.products[norm] = {
+            rawCode: cProd,
+            normCode: norm,
+            ean: validEan,
+            name: xProd,
+            uCom,
+            qtdNota: 0,
+            vUnCom,
+            valorNota: 0,
+            qtdLida: 0
+          };
+        }
+
+        const item = state.products[norm];
+        item.qtdNota += qCom;
+        item.valorNota = (item.valorNota || 0) + (qCom * vUnCom);
+        item.vUnCom = item.qtdNota ? item.valorNota / item.qtdNota : vUnCom;
+        if (!item.ean && validEan) item.ean = validEan;
+
+        notaValor += qCom * vUnCom;
+        notaQtd += qCom;
+        importedItems++;
+      }
+
+      if (!importedItems) {
+        alert(`Nenhum produto válido foi encontrado em "${fileName}".`);
+        return;
+      }
+
+      state.xmlFiles.push({
+        name: fileName,
+        accessKey,
+        nNF,
+        emitente: emitName,
+        itensCount: notaQtd,
+        valorTotal: notaValor
+      });
+    }
+
+    const barcodeInput = document.getElementById('barcodeInput');
+    barcodeInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        processManualScan();
+      }
+    });
+
+    function processManualScan() {
+      const rawInput = barcodeInput.value.trim();
+      const qtyField = document.getElementById('scanQuantity');
+      const quantity = Number(qtyField.value);
+      if (!rawInput) { barcodeInput.focus(); return; }
+      if (!Number.isFinite(quantity) || quantity <= 0) {
+        alert('Informe uma quantidade maior que zero.');
+        qtyField.focus();
+        return;
+      }
+
+      const normInput = normalizeCode(rawInput);
+      let matchedKey = null;
+      if (state.products[normInput]) {
+        matchedKey = normInput;
+      } else {
+        for (const key in state.products) {
+          const product = state.products[key];
+          if (product.ean && normalizeCode(product.ean) === normInput) {
+            matchedKey = key; break;
+          }
+        }
+      }
+      // Pesquisa manual por nome: aceita correspondência exata ou um único resultado parcial.
+      if (!matchedKey) {
+        const needle = rawInput.toLocaleLowerCase('pt-BR');
+        const matches = Object.entries(state.products).filter(([, product]) =>
+          String(product.name || '').toLocaleLowerCase('pt-BR').includes(needle)
+        );
+        if (matches.length === 1) matchedKey = matches[0][0];
+        else if (matches.length > 1) {
+          const exact = matches.find(([, product]) => String(product.name || '').toLocaleLowerCase('pt-BR') === needle);
+          if (exact) matchedKey = exact[0];
+          else {
+            feedbackNameMatches(matches);
+            return;
+          }
+        }
+      }
+
+      const nowStr = new Date().toLocaleTimeString('pt-BR');
+      const box = document.getElementById('scannerBox');
+      const feedback = document.getElementById('scanFeedback');
+
+      box.classList.remove('flash-ok', 'flash-err');
+      void box.offsetWidth;
+
+      if (matchedKey) {
+        const item = state.products[matchedKey];
+        item.qtdLida += quantity;
+        logActivity('Contagem registrada', `${item.rawCode} | ${item.name} | +${quantity}`);
+        playBeep('ok');
+        box.classList.add('flash-ok');
+        feedback.className = 'feedback-banner feedback-ok';
+        feedback.innerHTML = `<span>✓ ${escapeHTML(item.name)}: +${quantity} ${escapeHTML(item.uCom)} (total ${item.qtdLida} / ${item.qtdNota})</span><span>${nowStr}</span>`;
+      } else {
+        playBeep('err');
+        state.invalidScans.unshift({ time: nowStr, code: rawInput });
+        logActivity('Código não encontrado', rawInput);
+        box.classList.add('flash-err');
+        feedback.className = 'feedback-banner feedback-err';
+        feedback.innerHTML = `<span>✕ CÓDIGO NÃO EXISTE NA NOTA: "${escapeHTML(rawInput)}"</span><span>${nowStr}</span>`;
+      }
+
+      if (matchedKey) { barcodeInput.value = ''; qtyField.value = '1'; barcodeInput.focus(); }
+      saveState();
+      renderAll();
+    }
+
+    function feedbackNameMatches(matches) {
+      const feedback = document.getElementById('scanFeedback');
+      feedback.className = 'feedback-banner feedback-neutral';
+      feedback.innerHTML = '<span>Encontramos mais de um produto com esse nome. Digite mais algumas letras para refinar a pesquisa.</span>';
+      barcodeInput.focus();
+    }
+
+    function adjustQty(normCode, delta) {
+      if (!state.products[normCode]) return;
+      state.products[normCode].qtdLida = Math.max(0, state.products[normCode].qtdLida + delta);
+      logActivity('Ajuste manual', `${normCode} | ${delta > 0 ? '+' : ''}${delta}`);
+      saveState();
+      renderAll();
+    }
+
+    function clearCountsOnly() {
+      if (!confirm('Deseja zerar apenas a contagem registrada e manter os XMLs importados?')) return;
+      for (const key in state.products) state.products[key].qtdLida = 0;
+      state.invalidScans = [];
+      logActivity('Contagens zeradas', 'Contagens e códigos não encontrados foram zerados.');
+      saveState();
+      renderAll();
+    }
+
+    function resetAllData() {
+      if (!confirm('Isso apagará todos os XMLs e contagens atuais. Continuar?')) return;
+      const previousLog = Array.isArray(state.activityLog) ? state.activityLog : [];
+      state = { xmlFiles: [], products: {}, invalidScans: [], activityLog: previousLog };
+      logActivity('Dados operacionais apagados', 'Ação confirmada pelo operador.');
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      const productList = Object.values(state.products);
+      const totalNotas = state.xmlFiles.length;
+      document.getElementById('headerXmlCount').textContent = `${totalNotas} XML(s) carregado(s)`;
+
+      const importedSection = document.getElementById('importedSection');
+      const xmlListEl = document.getElementById('xmlList');
+
+      if (totalNotas > 0) {
+        importedSection.style.display = 'block';
+        document.getElementById('xmlCountLabel').textContent = totalNotas;
+        xmlListEl.innerHTML = state.xmlFiles.map(x => `
+          <div class="xml-item">
+            <div>
+              <strong>NF-e ${escapeHTML(x.nNF)}</strong> — ${escapeHTML(x.emitente)}
+              <div style="font-size: 0.8rem; color: var(--text-muted);">${escapeHTML(x.name)}</div>
+            </div>
+            <div style="text-align: right;">
+              <strong>${formatBRL(x.valorTotal)}</strong>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">${x.itensCount} volumes</div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        importedSection.style.display = 'none';
+      }
+
+      let totalQtdNota = 0;
+      let totalQtdLida = 0;
+      let totalValorNota = 0;
+
+      productList.forEach(p => {
+        totalQtdNota += Number(p.qtdNota || 0);
+        totalQtdLida += Number(p.qtdLida || 0);
+        totalValorNota += Number(p.valorNota ?? (p.qtdNota * p.vUnCom) ?? 0);
+      });
+
+      document.getElementById('kpiNotas').textContent = totalNotas;
+      document.getElementById('kpiSkus').textContent = productList.length;
+      document.getElementById('kpiTotalQtd').textContent = totalQtdNota;
+      document.getElementById('kpiTotalValor').textContent = formatBRL(totalValorNota);
+
+      const resumoBody = document.getElementById('resumoTableBody');
+      if (!productList.length) {
+        resumoBody.innerHTML = `<tr><td colspan="6" class="center" style="color: var(--text-muted); padding: 2rem;">Nenhum XML importado ainda.</td></tr>`;
+      } else {
+        resumoBody.innerHTML = productList.map(p => {
+          const valor = Number(p.valorNota ?? (p.qtdNota * p.vUnCom) ?? 0);
+          return `<tr>
+            <td class="mono">${escapeHTML(p.normCode)} <span style="color: var(--text-muted); font-size: 0.75rem;">(${escapeHTML(p.rawCode)})</span></td>
+            <td>${escapeHTML(p.name)}</td>
+            <td class="center">${escapeHTML(p.uCom)}</td>
+            <td class="num"><strong>${p.qtdNota}</strong></td>
+            <td class="num">${formatBRL(p.vUnCom)}</td>
+            <td class="num"><strong>${formatBRL(valor)}</strong></td>
+          </tr>`;
+        }).join('');
+      }
+
+      document.getElementById('scanProgressText').textContent = `${totalQtdLida} / ${totalQtdNota} unidades`;
+      const confBody = document.getElementById('conferenciaTableBody');
+
+      if (!productList.length) {
+        confBody.innerHTML = `<tr><td colspan="7" class="center" style="color: var(--text-muted); padding: 2rem;">Importe os XMLs na etapa Importar XMLs para liberar a conferência.</td></tr>`;
+      } else {
+        confBody.innerHTML = productList.map(p => {
+          const falta = p.qtdNota - p.qtdLida;
+          let rowClass = '';
+          let statusBadge = `<span class="status-pill st-pend">Pendente</span>`;
+
+          if (p.qtdLida === p.qtdNota && p.qtdNota > 0) {
+            rowClass = 'row-ok';
+            statusBadge = `<span class="status-pill st-ok">Conferido ✓</span>`;
+          } else if (p.qtdLida > p.qtdNota) {
+            rowClass = 'row-over';
+            statusBadge = `<span class="status-pill st-over">Excedente (+${p.qtdLida - p.qtdNota})</span>`;
+          }
+
+          return `<tr class="${rowClass}">
+            <td class="mono">${escapeHTML(p.normCode)}</td>
+            <td>${escapeHTML(p.name)}</td>
+            <td class="num">${p.qtdNota}</td>
+            <td class="num"><strong>${p.qtdLida}</strong></td>
+            <td class="num">${falta > 0 ? falta : 0}</td>
+            <td class="center">${statusBadge}</td>
+            <td class="center"><div class="qty-controls">
+              <button class="qty-btn" onclick="adjustQty('${escapeHTML(p.normCode)}', -1)">-</button>
+              <button class="qty-btn" onclick="adjustQty('${escapeHTML(p.normCode)}', 1)">+</button>
+            </div></td>
+          </tr>`;
+        }).join('');
+      }
+
+      const diffTotal = totalQtdLida - totalQtdNota;
+      document.getElementById('repQtdNota').textContent = totalQtdNota;
+      document.getElementById('repQtdContada').textContent = totalQtdLida;
+      document.getElementById('repDivergencia').textContent = diffTotal > 0 ? `+${diffTotal}` : diffTotal;
+      document.getElementById('repErrosCount').textContent = state.invalidScans.length;
+
+      const repBody = document.getElementById('relatorioTableBody');
+      if (!productList.length) {
+        repBody.innerHTML = `<tr><td colspan="8" class="center" style="color: var(--text-muted); padding: 2rem;">Sem dados para exibir.</td></tr>`;
+      } else {
+        repBody.innerHTML = productList.map(p => {
+          const diff = p.qtdLida - p.qtdNota;
+          const valNota = Number(p.valorNota ?? (p.qtdNota * p.vUnCom) ?? 0);
+          const valContado = p.qtdLida * p.vUnCom;
+          let situacao = `<span class="status-pill st-ok">OK</span>`;
+          let rowClass = 'row-ok';
+
+          if (diff < 0) {
+            situacao = `<span class="status-pill st-pend">Faltando ${Math.abs(diff)}</span>`;
+            rowClass = '';
+          } else if (diff > 0) {
+            situacao = `<span class="status-pill st-over">Sobrando +${diff}</span>`;
+            rowClass = 'row-over';
+          }
+
+          return `<tr class="${rowClass}">
+            <td class="mono">${escapeHTML(p.normCode)}</td>
+            <td>${escapeHTML(p.name)}</td>
+            <td class="num">${p.qtdNota}</td>
+            <td class="num"><strong>${p.qtdLida}</strong></td>
+            <td class="num">${diff > 0 ? '+' + diff : diff}</td>
+            <td class="num">${formatBRL(valNota)}</td>
+            <td class="num">${formatBRL(valContado)}</td>
+            <td class="center">${situacao}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      const invalidCard = document.getElementById('invalidLogsCard');
+      const invalidBody = document.getElementById('invalidLogsBody');
+
+      if (state.invalidScans.length > 0) {
+        invalidCard.style.display = 'block';
+        invalidBody.innerHTML = state.invalidScans.map(err => `
+          <tr>
+            <td>${escapeHTML(err.time)}</td>
+            <td class="mono" style="color: #f87171;">${escapeHTML(err.code)}</td>
+            <td>Código informado não pertence aos XMLs importados</td>
+          </tr>
+        `).join('');
+      } else {
+        invalidCard.style.display = 'none';
+      }
+    }
+
+    function exportCSV() {
+      const productList = Object.values(state.products);
+      if (!productList.length) return alert('Não há dados para exportar.');
+
+      const headers = ['Codigo', 'Produto', 'Unidade', 'Qtd_Nota', 'Qtd_Contada', 'Diferenca', 'Valor_Unitario', 'Valor_Nota', 'Valor_Contado'];
+      const rows = productList.map(p => {
+        const diff = p.qtdLida - p.qtdNota;
+        const valorNota = Number(p.valorNota ?? (p.qtdNota * p.vUnCom) ?? 0);
+        return [
+          `"${String(p.rawCode).replace(/"/g, '""')}"`,
+          `"${String(p.name).replace(/"/g, '""')}"`,
+          `"${String(p.uCom).replace(/"/g, '""')}"`,
+          p.qtdNota,
+          p.qtdLida,
+          diff,
+          Number(p.vUnCom || 0).toFixed(2).replace('.', ','),
+          valorNota.toFixed(2).replace('.', ','),
+          (p.qtdLida * p.vUnCom).toFixed(2).replace('.', ',')
+        ].join(';');
+      });
+
+      logActivity('Relatório CSV exportado', `${productList.length} produtos`);
+      saveState();
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `relatorio-conferencia-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+
+    // Segurança local: senha derivada com PBKDF2; a sessão não persiste após fechar/recarregar.
+    const AUTH_KEY = 'saori_local_auth_v1';
+    const SECURITY_TIMEOUT_MS = 5 * 60 * 1000;
+    let saoriUnlocked = false;
+    let inactivityTimer = null;
+    const securityGate = document.getElementById('securityGate');
+    const securityForm = document.getElementById('securityForm');
+    const securityPassword = document.getElementById('securityPassword');
+    const securityConfirm = document.getElementById('securityPasswordConfirm');
+    const securityError = document.getElementById('securityError');
+    const securityMessage = document.getElementById('securityMessage');
+    const confirmPasswordWrap = document.getElementById('confirmPasswordWrap');
+    const securitySubmit = document.getElementById('securitySubmit');
+    let firstSetup = false;
+
+    function bytesToBase64(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))); }
+    function base64ToBytes(value) { return Uint8Array.from(atob(value), c => c.charCodeAt(0)); }
+    async function derivePassword(password, salt) {
+      const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+      return crypto.subtle.deriveBits({ name:'PBKDF2', salt, iterations:210000, hash:'SHA-256' }, material, 256);
+    }
+    async function createLocalPassword(password) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const hash = await derivePassword(password, salt);
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ version:1, algorithm:'PBKDF2-SHA-256', iterations:210000, salt:bytesToBase64(salt), hash:bytesToBase64(hash) }));
+    }
+    async function verifyLocalPassword(password) {
+      const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+      if (!saved || saved.algorithm !== 'PBKDF2-SHA-256' || !saved.salt || !saved.hash) return false;
+      const calculated = new Uint8Array(await derivePassword(password, base64ToBytes(saved.salt)));
+      const expected = base64ToBytes(saved.hash);
+      if (calculated.length !== expected.length) return false;
+      let diff = 0; for (let i=0;i<calculated.length;i++) diff |= calculated[i] ^ expected[i];
+      return diff === 0;
+    }
+    function showSecurityGate(setup = false) {
+      firstSetup = setup;
+      document.body.classList.add('saori-locked');
+      securityGate.style.display = 'flex';
+      confirmPasswordWrap.hidden = !setup;
+      securityMessage.textContent = setup
+        ? 'Crie uma senha administrativa para proteger a abertura deste sistema neste aparelho.'
+        : 'Digite sua senha administrativa para acessar a SAORI Gestão.';
+      securitySubmit.textContent = setup ? 'Criar proteção' : 'Desbloquear sistema';
+      securityPassword.value = ''; securityConfirm.value = ''; securityError.textContent = '';
+      securityPassword.autocomplete = setup ? 'new-password' : 'current-password';
+      setTimeout(() => securityPassword.focus(), 80);
+    }
+    function unlockSAORI() {
+      saoriUnlocked = true;
+      securityGate.style.display = 'none';
+      document.body.classList.remove('saori-locked');
+      resetInactivityTimer();
+      renderAll();
+    }
+    function lockSAORI() {
+      if (!saoriUnlocked) return;
+      saoriUnlocked = false;
+      clearTimeout(inactivityTimer);
+      showSecurityGate(false);
+    }
+    function resetInactivityTimer() {
+      if (!saoriUnlocked) return;
+      clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(lockSAORI, SECURITY_TIMEOUT_MS);
+    }
+    ['pointerdown','keydown','touchstart','click'].forEach(evt => document.addEventListener(evt, resetInactivityTimer, { passive:true }));
+    document.addEventListener('visibilitychange', () => { if (document.hidden && saoriUnlocked) lockSAORI(); });
+    securityForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const password = securityPassword.value;
+      securitySubmit.disabled = true;
+      securityError.textContent = 'Verificando...';
+      try {
+        if (firstSetup) {
+          if (password.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.');
+          if (password !== securityConfirm.value) throw new Error('As senhas não coincidem.');
+          await createLocalPassword(password);
+          logActivity('Proteção inicial configurada', 'Senha administrativa criada neste aparelho.');
+          saveState();
+          unlockSAORI();
+        } else if (await verifyLocalPassword(password)) {
+          logActivity('Acesso autorizado', 'Sessão desbloqueada.'); saveState(); unlockSAORI();
+        } else {
+          securityError.textContent = 'Senha incorreta. Tente novamente.';
+          securityPassword.value = ''; securityPassword.focus();
+        }
+      } catch (error) {
+        securityError.textContent = error.message || 'Não foi possível configurar a proteção.';
+      } finally { securitySubmit.disabled = false; }
+    });
+
+    function exportBackup() {
+      if (!saoriUnlocked) return;
+      const backup = { format:'SAORI_BACKUP', version:1, createdAt:new Date().toISOString(), data:state };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href=url; a.download=`saori-backup-${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      logActivity('Backup exportado', `${Object.keys(state.products || {}).length} produtos`); saveState();
+    }
+    document.getElementById('restoreBackupInput').addEventListener('change', async event => {
+      const file = event.target.files && event.target.files[0]; event.target.value='';
+      if (!file || !saoriUnlocked) return;
+      if (file.size > 20 * 1024 * 1024) return alert('O backup ultrapassa o limite de 20 MB.');
+      try {
+        const parsed = JSON.parse(await file.text());
+        const d = parsed && parsed.data;
+        if (parsed.format !== 'SAORI_BACKUP' || parsed.version !== 1 || !d || !Array.isArray(d.xmlFiles) || !d.products || typeof d.products !== 'object' || Array.isArray(d.products) || !Array.isArray(d.invalidScans)) throw new Error('Estrutura de backup inválida.');
+        const productEntries = Object.entries(d.products);
+        if (productEntries.length > 20000 || d.xmlFiles.length > 2000 || d.invalidScans.length > 10000) throw new Error('O backup contém dados acima dos limites permitidos.');
+        for (const [key, product] of productEntries) {
+          if (!product || typeof product !== 'object' || !Number.isFinite(Number(product.qtdNota)) || !Number.isFinite(Number(product.qtdLida)) || Number(product.qtdNota)<0 || Number(product.qtdLida)<0 || String(key).length>160) throw new Error('O backup contém produto com dados inválidos.');
+        }
+        if (!confirm('Restaurar este backup substituirá os dados atuais. Faça um backup atual antes. Deseja continuar?')) return;
+        state = { xmlFiles:d.xmlFiles, products:d.products, invalidScans:d.invalidScans, activityLog:Array.isArray(d.activityLog)?d.activityLog.slice(-500):[] };
+        logActivity('Backup restaurado', `Arquivo: ${file.name}`); saveState(); renderAll(); alert('Backup restaurado. Confira os dados antes de continuar.');
+      } catch (error) { alert(`Não foi possível restaurar: ${error.message}`); }
+    });
+    function exportActivityLog() {
+      if (!saoriUnlocked) return;
+      const rows = [['Data/hora','Ação','Detalhes'], ...(state.activityLog||[]).map(x=>[x.at,x.action,x.details])];
+      const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}); const url=URL.createObjectURL(blob); const a=document.createElement('a');
+      a.href=url; a.download=`saori-historico-${new Date().toISOString().slice(0,10)}.csv`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      logActivity('Histórico exportado', `${(state.activityLog||[]).length} registros`); saveState();
+    }
+    async function initializeSecurity() {
+      if (!window.crypto || !crypto.subtle || !crypto.getRandomValues) {
+        securityMessage.textContent='Este navegador não oferece os recursos criptográficos necessários. Abra a SAORI em HTTPS ou localhost atualizado.';
+        securitySubmit.disabled=true; showSecurityGate(false); return;
+      }
+      const configured = !!localStorage.getItem(AUTH_KEY);
+      showSecurityGate(!configured);
+    }
+
+    // Registra o Service Worker quando o sistema estiver publicado em HTTPS ou localhost.
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .catch(error => console.error('Falha ao registrar o modo offline:', error));
+      });
+    }
+
+    loadState();
+    initializeSecurity();
+  </script>
+</body>
+</html>

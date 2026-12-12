@@ -1,0 +1,28 @@
+SAORI Gestão — Conferência de Carga
+Versão de trabalho com proteção local
+
+COMO ABRIR
+1. Extraia a pasta SAORI_Gestao_PWA.
+2. Sirva a pasta por HTTPS ou localhost (não abra o HTML por file://).
+3. Abra o endereço no Chrome ou Brave.
+4. No primeiro acesso, crie uma senha administrativa com pelo menos 8 caracteres. Não envie essa senha a ninguém.
+5. Depois, use o menu do navegador para instalar/adicionar à tela inicial, quando disponível.
+
+SEGURANÇA INCLUÍDA
+- Senha local derivada com PBKDF2-SHA-256 e salt aleatório via Web Crypto.
+- Bloqueio após 5 minutos sem atividade e ao sair do aplicativo/aba.
+- Backup JSON e restauração com validação e confirmação.
+- Histórico local de atividades, exportável em CSV.
+- Preservação de zeros à esquerda em códigos e deduplicação por chave de acesso NF-e quando disponível.
+
+IMPORTANTE — LIMITES
+Esta versão é uma proteção local para uso inicial em um aparelho. Como os dados continuam no armazenamento do navegador (LocalStorage), alguém com acesso técnico ao aparelho, ao perfil do navegador ou aos arquivos pode contornar a tela de senha, alterar dados ou apagar o histórico. O histórico local não é inviolável. O backup não é criptografado. Para controle forte de acesso, recuperação de senha, auditoria confiável e proteção contra alterações externas, será necessário um servidor com autenticação e banco de dados.
+
+CUIDADOS
+- Faça backups regulares e guarde-os em local seguro.
+- Não limpe os dados do navegador sem antes exportar um backup.
+- Guarde a senha: não há recuperação automática nesta versão.
+- Use HTTPS quando publicar. O service worker/offline exige HTTPS ou localhost.
+
+ESTADO DOS TESTES
+O código JavaScript passou pela verificação de sintaxe. A instalação, importação com XMLs reais, persistência, bloqueio por inatividade e funcionamento offline ainda precisam de teste prático no aparelho de uso.

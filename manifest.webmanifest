@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "SAORI Gestão — Conferência de Carga",
+  "short_name": "SAORI Gestão",
+  "description": "Sistema de conferência e recebimento de mercadorias.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "./icons/saori-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
